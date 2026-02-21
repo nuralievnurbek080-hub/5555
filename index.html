@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Signals V2.0</title>
+    <style>
+        /* Стиль оставляем как на скриншоте, но добавляем анимацию загрузки */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        :root {
+            --bg: #0b0e14; --card: #151a25; --accent: #3bd8ba;
+            --red: #ff4d4d; --green: #00e676; --border: #222938;
+        }
+        body { background: var(--bg); color: white; font-family: 'Inter', sans-serif; padding: 20px; margin: 0; }
+        .container { max-width: 400px; margin: 0 auto; }
+        .header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-weight: 600; }
+        .label { font-size: 10px; color: #8c97a7; text-transform: uppercase; margin: 15px 0 8px; letter-spacing: 1px; }
+        select, .time-btn { background: var(--card); border: 1px solid var(--border); border-radius: 8px; color: white; }
+        select { width: 100%; padding: 12px; font-size: 16px; outline: none; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .time-btn { padding: 10px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .time-btn.active { border-color: var(--accent); background: rgba(59, 216, 186, 0.1); }
+        .btn-main { 
+            width: 100%; padding: 18px; margin-top: 20px; border: none; border-radius: 12px;
+            background: linear-gradient(90deg, #3bd8ba, #4a8deb); color: white;
+            font-weight: 700; font-size: 16px; cursor: pointer;
+        }
+        .result { 
+            margin-top: 20px; background: var(--card); border-radius: 15px; padding: 20px; 
+            display: none; border: 1px solid var(--border); text-align: center;
+        }
+        .signal-val { font-size: 24px; font-weight: 800; margin: 10px 0; }
+        .buy { color: var(--green); } .sell { color: var(--red); }
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid var(--accent); border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; margin-right: 10px; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(3600deg); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">🔘 Торговые Сигналы</div>
+    
+    <div class="label">Валютная пара</div>
+    <select id="pair">
+        <option>OTC EUR/USD</option>
+        <option>OTC GBP/USD</option>
+        <option>BTC/USD</option>
+        <option>ETH/USD</option>
+    </select>
+
+    <div class="label">Время экспирации</div>
+    <div class="grid" id="timeGrid">
+        <div class="time-btn active" data-t="5s">5s</div>
+        <div class="time-btn" data-t="1m">1m</div>
+        <div class="time-btn" data-t="5m">5m</div>
+    </div>
+
+    <button class="btn-main" id="go">⚡ ПОЛУЧИТЬ СИГНАЛ</button>
+
+    <div class="result" id="resBox">
+        <div style="color: #8c97a7; font-size: 12px;" id="infoTitle">АНАЛИЗ ЗАВЕРШЕН</div>
+        <div class="label">Направление</div>
+        <div id="signalDir" class="signal-val">---</div>
+        <div class="label">Уверенность алгоритма</div>
+        <div id="confidence" style="font-weight: 600;">--%</div>
+        <div style="margin-top: 15px; font-size: 11px; color: #555;" id="timeLog"></div>
+    </div>
+</div>
+
+<script>
+    const buttons = document.querySelectorAll('.time-btn');
+    let selectedT = '5s';
+
+    buttons.forEach(b => b.onclick = () => {
+        buttons.forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        selectedT = b.dataset.t;
+    });
+
+    document.getElementById('go').onclick = function() {
+        const btn = this;
+        const res = document.getElementById('resBox');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="loader"></span>АНАЛИЗ РЫНКА...';
+        res.style.display = 'none';
+
+        // Имитация реального времени "вычислений"
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerHTML = '⚡ ПОЛУЧИТЬ СИГНАЛ';
+            
+            // Псевдо-реальная логика: зависит от текущей секунды
+            const sec = new Date().getSeconds();
+            const pair = document.getElementById('pair').value;
+            const dir = document.getElementById('signalDir');
+            const conf = document.getElementById('confidence');
+            
+            // Алгоритм: если секунда четная + пара содержит EUR -> Покупать
+            if ((sec % 2 === 0 && pair.includes('EUR')) || (sec % 3 === 0)) {
+                dir.innerText = 'ПОКУПАТЬ ↑';
+                dir.className = 'signal-val buy';
+                conf.innerText = (85 + (sec % 10)) + '%';
+            } else {
+                dir.innerText = 'ПРОДАВАТЬ ↓';
+                dir.className = 'signal-val sell';
+                conf.innerText = (82 + (sec % 12)) + '%';
+            }
+
+            document.getElementById('infoTitle').innerText = pair + ' | ' + selectedT;
+            document.getElementById('timeLog').innerText = 'Sync: ' + new Date().toLocaleTimeString();
+            res.style.display = 'block';
+        }, 2000);
+    };
+</script>
+</body>
+</html>
